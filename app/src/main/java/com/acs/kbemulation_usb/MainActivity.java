@@ -53,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_SLOT_ITEMS = "slot_items";
     private static final String KEY_SLOT_SELECTED_POS = "slot_selected_pos";
     private static final String KEY_TEST_NO_TEXT = "test_no_text";
+    private static final String KEY_LANGUAGE_SELECTED_POS = "language_selected_pos";
     private static final String KEY_APDU_LOG = "apdu_log";
     private static final String KEY_UID_LOG = "uid_log";
 
@@ -66,6 +67,8 @@ public class MainActivity extends AppCompatActivity {
 
     private Spinner mSlotSpinner;
     private ArrayAdapter<String> mSlotAdapter;
+
+    private Spinner mLanguageSpinner;
 
     private Button mScanConnectButton;
     private Button mStartButton;
@@ -151,6 +154,14 @@ public class MainActivity extends AppCompatActivity {
                 android.R.layout.simple_spinner_dropdown_item);
         mSlotSpinner.setAdapter(mSlotAdapter);
 
+        mLanguageSpinner = findViewById(R.id.spinner_language);
+        ArrayAdapter<CharSequence> languageAdapter = ArrayAdapter.createFromResource(
+                this, R.array.language_options, android.R.layout.simple_spinner_item);
+        languageAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item);
+        mLanguageSpinner.setAdapter(languageAdapter);
+        mLanguageSpinner.setSelection(0);
+
         mScanConnectButton = findViewById(R.id.button_scan_connect);
         mStartButton = findViewById(R.id.button_start);
         mTestNoEditText = findViewById(R.id.edit_text_test_no);
@@ -192,7 +203,7 @@ public class MainActivity extends AppCompatActivity {
                 connectSelectedReader();
                 break;
             case STATE_DISCONNECT:
-                disconnectReaderAsync(false);
+                disconnectReaderAsync();
                 break;
             default:
                 setConnectionState(STATE_SCAN);
@@ -307,10 +318,11 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void disconnectReaderAsync(boolean fromDetach) {
+    private void disconnectReaderAsync() {
         mScanConnectButton.setEnabled(false);
         mStartButton.setEnabled(false);
         mSlotSpinner.setEnabled(false);
+        mReaderAdapter.clear();
         mSlotAdapter.clear();
 
         mUsbExecutor.execute(() -> {
@@ -331,9 +343,6 @@ public class MainActivity extends AppCompatActivity {
                 if (isDestroyed() || isFinishing()) {
                     return;
                 }
-                if (fromDetach) {
-                    mReaderAdapter.clear();
-                }
                 setConnectionState(STATE_SCAN);
             });
         });
@@ -348,7 +357,7 @@ public class MainActivity extends AppCompatActivity {
         if (mReader.isOpened() && detachedDevice.equals(openedDevice)) {
             appendApduLog("USB reader detached: " + ReaderItem.resolveDisplayName(
                     detachedDevice.getDeviceName(), detachedDevice.getProductName()));
-            disconnectReaderAsync(true);
+            disconnectReaderAsync();
             return;
         }
 
@@ -471,6 +480,7 @@ public class MainActivity extends AppCompatActivity {
         outState.putInt(KEY_SLOT_SELECTED_POS, mSlotSpinner.getSelectedItemPosition());
 
         outState.putString(KEY_TEST_NO_TEXT, mTestNoEditText.getText().toString());
+        outState.putInt(KEY_LANGUAGE_SELECTED_POS, mLanguageSpinner.getSelectedItemPosition());
         outState.putString(KEY_APDU_LOG, mApduTextView.getText().toString());
         outState.putString(KEY_UID_LOG, mUidTextView.getText().toString());
     }
@@ -505,6 +515,10 @@ public class MainActivity extends AppCompatActivity {
         String testNo = savedInstanceState.getString(KEY_TEST_NO_TEXT);
         if (testNo != null) {
             mTestNoEditText.setText(testNo);
+        }
+        int langPos = savedInstanceState.getInt(KEY_LANGUAGE_SELECTED_POS, 0);
+        if (langPos >= 0 && langPos < mLanguageSpinner.getCount()) {
+            mLanguageSpinner.setSelection(langPos);
         }
         String apduLog = savedInstanceState.getString(KEY_APDU_LOG);
         if (apduLog != null) {

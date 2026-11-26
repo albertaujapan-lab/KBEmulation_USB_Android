@@ -85,7 +85,7 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Test No row -->
+        <!-- Test No and Language row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -105,6 +105,7 @@
                 android:id="@+id/edit_text_test_no"
                 android:layout_width="240dp"
                 android:layout_height="40dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_box_border"
                 android:hint="@string/hint_test_no"
                 android:importantForAutofill="no"
@@ -114,6 +115,24 @@
                 android:singleLine="true"
                 android:text="@string/default_test_no"
                 android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="@string/label_language"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinner_language"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="148dp"
+                android:background="@drawable/bg_box_border"
+                android:contentDescription="@string/prompt_language"
+                android:prompt="@string/prompt_language"
+                android:spinnerMode="dropdown" />
         </LinearLayout>
 
         <!-- Side-by-side panels: APDU commands (left) and UID (right) -->

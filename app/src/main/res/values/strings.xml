@@ -11,6 +11,13 @@
     <string name="label_test_no">Test No :</string>
     <string name="default_test_no">1-20</string>
     <string name="hint_test_no">1-20</string>
+    <string name="label_language">Language:</string>
+    <string name="prompt_language">Language</string>
+    <string-array name="language_options">
+        <item>English</item>
+        <item>French</item>
+        <item>Lithuanian</item>
+    </string-array>
     <string name="label_apdu_commands">APDU commands</string>
     <string name="label_uid">UID</string>
 </resources>
