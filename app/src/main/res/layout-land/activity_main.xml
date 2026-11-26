@@ -11,23 +11,39 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- Top control row: PICC Reader | Slot# | Scan/Connect/Disconnect | Start -->
+        <!-- Top control row: Reader: | PICC Reader | Slot: | Slot# | Scan/Connect/Disconnect | Start -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="@string/label_reader"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <Spinner
                 android:id="@+id/spinner_reader"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_box_border"
                 android:contentDescription="@string/prompt_picc_reader"
                 android:prompt="@string/prompt_picc_reader"
                 android:spinnerMode="dropdown" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="@string/label_slot"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/spinner_slot"

@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">KBEmulation_USB</string>
+    <string name="label_reader">Reader:</string>
     <string name="prompt_picc_reader">PICC Reader</string>
+    <string name="label_slot">Slot:</string>
     <string name="prompt_slot">Slot#</string>
     <string name="btn_scan">Scan</string>
     <string name="btn_connect">Connect</string>
