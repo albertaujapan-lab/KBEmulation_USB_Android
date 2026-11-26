@@ -1,0 +1,40 @@
+When the user press button_start, please help to implement the following actions.
+
+1. Please clear the content of both scroll_apdu_horizontal and scroll_uid_horizontal.
+2. Please make scroll_uid_horizontal editable. That is I can input texts on it through HID keyboard. This is crucial in future development.
+3. Check whether the values in edit_text_test_no is valid. The valid format are like as below:
+   		1-20 means test#1 to test#20 will be executed when Start button is pressed.
+		1,3,5 means test#1, test#3 and test#5 will be executed when Start button is pressed.
+		1-3, 6-8 means test#1,2,3,6,7,8 will be executed when Start button is pressed.
+		The min test# value is 1. The maximum test# value is 45 if the selected value of spinner_language is English. Otherwise, the maximum test# is 31.
+		
+4. If edit_text_test_no is not valid, show the error in text_view_apdu and exit the press event of button_start. 
+5. Otherwise, please execute the below steps.		
+6. Please edit_text_test_no is valid, please disable btn_scan_connect.
+7. The text of button_start is updated to Stop.
+8. Send the below Escape commands to the reader. Please note that the Slot# which Escaped command sent to should be equal to the selected value in spinner_slot. 
+
+	E0 00 00 21 01 07
+	E0 00 01 20 02 77 0F
+	E0 00 00 90 02 30 00
+	E0 00 00 91 03 2C 2C FF
+	E0 00 00 93 01 00
+	E0 00 00 94 01 00
+	E0 00 00 E6 01 00
+	E0 00 00 92 01 XX
+  
+    XX=00 if spinner_language is English.
+	XX=01 if spinner_language is France.
+	XX=03 if spinner_language is Lithuanian.
+	
+9. When the program send the Escape commands to the reader, please display a line "< {command}\n" in scroll_apdu_horizontal. 
+   For example, command E0 00 00 21 01 07 will be shown as "< E0 00 00 21 01 07\n"
+   
+10. The response of the escaped command is shown as "> {response}\n" in scroll_apdu_horizontal/scroll_apdu_vertical. 
+   If the response is E0 00 00 00 01 00, "> E0 00 00 00 01 00\n" will be added in scroll_apdu_horizontal. 
+11. In case there is an exception happen during escaped command sending, please display the error code and error message in scroll_apdu_horizontal. Then, go to Step#12. 
+12. We will then execute selected tests. However, we will not implement the tests at this moment.
+13. In case Stop button is pressed during min-run, please also go to Step# 12.
+14. The text of button_start is changed back to Start. Enable btn_scan_connect.
+	
+	

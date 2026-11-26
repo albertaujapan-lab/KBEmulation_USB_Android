@@ -27,15 +27,19 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.acs.smartcard.CommunicationErrorException;
 import com.acs.smartcard.Reader;
 import com.acs.smartcard.ReaderException;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -76,10 +80,24 @@ public class MainActivity extends AppCompatActivity {
 
     private ScrollView mApduVerticalScrollView;
     private TextView mApduTextView;
-    private TextView mUidTextView;
+    private EditText mUidEditText;
+
+    private static final int CONTROL_RESPONSE_BUFFER_SIZE = 65538;
+
+    private static final String[] INIT_ESCAPE_COMMANDS = {
+            "E0 00 00 21 01 07",
+            "E0 00 01 20 02 77 0F",
+            "E0 00 00 90 02 30 00",
+            "E0 00 00 91 03 2C 2C FF",
+            "E0 00 00 93 01 00",
+            "E0 00 00 94 01 00",
+            "E0 00 00 E6 01 00"
+    };
 
     private int mConnectionState = STATE_SCAN;
     private boolean mReceiverRegistered = false;
+    private boolean mIsRunning = false;
+    private final AtomicBoolean mStopRequested = new AtomicBoolean(false);
 
     private final BroadcastReceiver mUsbReceiver = new BroadcastReceiver() {
         @Override
@@ -168,14 +186,10 @@ public class MainActivity extends AppCompatActivity {
 
         mApduVerticalScrollView = findViewById(R.id.scroll_apdu_vertical);
         mApduTextView = findViewById(R.id.text_view_apdu);
-        mUidTextView = findViewById(R.id.text_view_uid);
+        mUidEditText = findViewById(R.id.text_view_uid);
 
         mScanConnectButton.setOnClickListener(v -> onScanConnectClicked());
-
-        // Phase 2: Start button press event is intentionally not implemented in this phase.
-        mStartButton.setOnClickListener(v -> {
-            // Deferred to Phase 2
-        });
+        mStartButton.setOnClickListener(v -> onStartStopClicked());
     }
 
     private void registerUsbReceiver() {
@@ -208,6 +222,160 @@ public class MainActivity extends AppCompatActivity {
             default:
                 setConnectionState(STATE_SCAN);
                 break;
+        }
+    }
+
+    private void onStartStopClicked() {
+        if (mIsRunning) {
+            mStopRequested.set(true);
+            mStartButton.setEnabled(false);
+            return;
+        }
+
+        // Step 1: Clear both APDU and UID text areas on Start.
+        mApduTextView.setText("");
+        mUidEditText.setText("");
+
+        if (!mReader.isOpened()) {
+            appendApduRawLine("Error: Reader is not connected.");
+            return;
+        }
+
+        Object selectedSlotObj = mSlotSpinner.getSelectedItem();
+        if (selectedSlotObj == null) {
+            appendApduRawLine("Error: No slot selected.");
+            return;
+        }
+
+        final int slotNum;
+        try {
+            slotNum = Integer.parseInt(selectedSlotObj.toString());
+        } catch (NumberFormatException e) {
+            appendApduRawLine("Error: Invalid slot number.");
+            return;
+        }
+
+        Object selectedLangObj = mLanguageSpinner.getSelectedItem();
+        final String selectedLanguage = (selectedLangObj != null)
+                ? selectedLangObj.toString()
+                : "English";
+        int maxTestNo = TestNumberParser.getMaxTestNo(selectedLanguage);
+
+        final List<Integer> selectedTests;
+        try {
+            selectedTests = TestNumberParser.parse(
+                    mTestNoEditText.getText().toString(), maxTestNo);
+        } catch (IllegalArgumentException e) {
+            appendApduRawLine("Error: " + e.getMessage());
+            return;
+        }
+
+        mIsRunning = true;
+        mStopRequested.set(false);
+        mScanConnectButton.setEnabled(false);
+        mSlotSpinner.setEnabled(false);
+        mLanguageSpinner.setEnabled(false);
+        mTestNoEditText.setEnabled(false);
+        mStartButton.setText(R.string.btn_stop);
+        mStartButton.setEnabled(true);
+        mUidEditText.requestFocus();
+
+        executeEscapeCommandsAsync(slotNum, selectedLanguage, selectedTests);
+    }
+
+    @NonNull
+    private static String resolveLanguageByteHex(@NonNull String language) {
+        if ("French".equalsIgnoreCase(language) || "France".equalsIgnoreCase(language)) {
+            return "01";
+        }
+        if ("Lithuanian".equalsIgnoreCase(language)) {
+            return "03";
+        }
+        return "00";
+    }
+
+    private void executeEscapeCommandsAsync(
+            int slotNum,
+            @NonNull String language,
+            @NonNull List<Integer> selectedTests) {
+
+        final List<String> commands = new ArrayList<>(INIT_ESCAPE_COMMANDS.length + 1);
+        Collections.addAll(commands, INIT_ESCAPE_COMMANDS);
+        commands.add("E0 00 00 92 01 " + resolveLanguageByteHex(language));
+
+        mUsbExecutor.execute(() -> {
+            byte[] responseBuffer = new byte[CONTROL_RESPONSE_BUFFER_SIZE];
+            boolean failed = false;
+
+            try {
+                for (String commandHex : commands) {
+                    if (mStopRequested.get() || !mReader.isOpened()) {
+                        break;
+                    }
+
+                    byte[] commandBytes = Hex.toByteArray(commandHex);
+                    final String sentLine = "< " + commandHex;
+                    runOnUiThread(() -> {
+                        if (!isDestroyed() && !isFinishing()) {
+                            appendApduRawLine(sentLine);
+                        }
+                    });
+
+                    try {
+                        int responseLength = mReader.control(
+                                slotNum,
+                                Reader.IOCTL_CCID_ESCAPE,
+                                commandBytes,
+                                commandBytes.length,
+                                responseBuffer,
+                                responseBuffer.length);
+                        final String responseLine =
+                                "> " + Hex.toHexString(responseBuffer, responseLength);
+                        runOnUiThread(() -> {
+                            if (!isDestroyed() && !isFinishing()) {
+                                appendApduRawLine(responseLine);
+                            }
+                        });
+                    } catch (Exception e) {
+                        failed = true;
+                        final String errorLine = formatException(e);
+                        runOnUiThread(() -> {
+                            if (!isDestroyed() && !isFinishing()) {
+                                appendApduRawLine(errorLine);
+                            }
+                        });
+                        break;
+                    }
+                }
+
+                if (!failed && !mStopRequested.get() && !selectedTests.isEmpty()) {
+                    executeSelectedTests(selectedTests);
+                }
+            } finally {
+                runOnUiThread(this::finishTestRun);
+            }
+        });
+    }
+
+    @SuppressWarnings("unused")
+    private void executeSelectedTests(@NonNull List<Integer> selectedTests) {
+        // Step 10: Selected tests execution is intentionally deferred to a later phase.
+    }
+
+    private void finishTestRun() {
+        if (isDestroyed() || isFinishing()) {
+            return;
+        }
+        mIsRunning = false;
+        mStopRequested.set(false);
+        mStartButton.setText(R.string.btn_start);
+        mLanguageSpinner.setEnabled(true);
+        mTestNoEditText.setEnabled(true);
+
+        if (mConnectionState == STATE_DISCONNECT && mReader.isOpened()) {
+            mScanConnectButton.setEnabled(true);
+            mStartButton.setEnabled(true);
+            mSlotSpinner.setEnabled(mSlotAdapter.getCount() > 0);
         }
     }
 
@@ -355,6 +523,7 @@ public class MainActivity extends AppCompatActivity {
 
         UsbDevice openedDevice = mReader.getDevice();
         if (mReader.isOpened() && detachedDevice.equals(openedDevice)) {
+            mStopRequested.set(true);
             appendApduLog("USB reader detached: " + ReaderItem.resolveDisplayName(
                     detachedDevice.getDeviceName(), detachedDevice.getProductName()));
             disconnectReaderAsync();
@@ -433,6 +602,16 @@ public class MainActivity extends AppCompatActivity {
     private String formatException(@NonNull Exception e) {
         String type = e.getClass().getSimpleName();
         String message = e.getMessage();
+        if (e instanceof CommunicationErrorException) {
+            CommunicationErrorException cee = (CommunicationErrorException) e;
+            if (cee.isCcidError()) {
+                String errorCodeHex = String.format(
+                        Locale.US, "0x%02X", cee.getCcidErrorCode() & 0xFF);
+                return (message != null && !message.isEmpty())
+                        ? "ReaderException (" + type + ", Error Code=" + errorCodeHex + "): " + message
+                        : "ReaderException (" + type + ", Error Code=" + errorCodeHex + ")";
+            }
+        }
         if (e instanceof ReaderException) {
             return (message != null && !message.isEmpty())
                     ? "ReaderException (" + type + "): " + message
@@ -443,11 +622,15 @@ public class MainActivity extends AppCompatActivity {
                 : type;
     }
 
-    private void appendApduLog(@NonNull String message) {
-        String timestamp = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
-        mApduTextView.append("[" + timestamp + "] " + message + "\n");
+    private void appendApduRawLine(@NonNull String line) {
+        mApduTextView.append(line + "\n");
         mApduVerticalScrollView.post(() ->
                 mApduVerticalScrollView.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private void appendApduLog(@NonNull String message) {
+        String timestamp = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+        appendApduRawLine("[" + timestamp + "] " + message);
     }
 
     @Override
@@ -482,7 +665,7 @@ public class MainActivity extends AppCompatActivity {
         outState.putString(KEY_TEST_NO_TEXT, mTestNoEditText.getText().toString());
         outState.putInt(KEY_LANGUAGE_SELECTED_POS, mLanguageSpinner.getSelectedItemPosition());
         outState.putString(KEY_APDU_LOG, mApduTextView.getText().toString());
-        outState.putString(KEY_UID_LOG, mUidTextView.getText().toString());
+        outState.putString(KEY_UID_LOG, mUidEditText.getText().toString());
     }
 
     private void restoreUiState(@NonNull Bundle savedInstanceState) {
@@ -526,7 +709,7 @@ public class MainActivity extends AppCompatActivity {
         }
         String uidLog = savedInstanceState.getString(KEY_UID_LOG);
         if (uidLog != null) {
-            mUidTextView.setText(uidLog);
+            mUidEditText.setText(uidLog);
         }
 
         int savedState = savedInstanceState.getInt(KEY_CONNECTION_STATE, STATE_SCAN);
@@ -540,6 +723,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        mStopRequested.set(true);
+
         if (mReceiverRegistered) {
             unregisterReceiver(mUsbReceiver);
             mReceiverRegistered = false;

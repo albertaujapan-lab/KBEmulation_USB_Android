@@ -8,6 +8,7 @@
     <string name="btn_connect">Connect</string>
     <string name="btn_disconnect">Disconnect</string>
     <string name="btn_start">Start</string>
+    <string name="btn_stop">Stop</string>
     <string name="label_test_no">Test No :</string>
     <string name="default_test_no">1-20</string>
     <string name="hint_test_no">1-20</string>
