@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
     private Button mScanConnectButton;
     private Button mStartButton;
+    private Button mCheckButton;
     private EditText mTestNoEditText;
 
     private ScrollView mApduVerticalScrollView;
@@ -182,6 +183,8 @@ public class MainActivity extends AppCompatActivity {
 
         mScanConnectButton = findViewById(R.id.button_scan_connect);
         mStartButton = findViewById(R.id.button_start);
+        mCheckButton = findViewById(R.id.button_check);
+        mCheckButton.setEnabled(false);
         mTestNoEditText = findViewById(R.id.edit_text_test_no);
 
         mApduVerticalScrollView = findViewById(R.id.scroll_apdu_vertical);
