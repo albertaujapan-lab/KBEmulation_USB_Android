@@ -225,7 +225,214 @@ public class TestCaseRepositoryTest {
     }
 
     @Test
+    public void testCase11Through20MatchSpecification() {
+        TestCase tc11 = TestCaseRepository.getTestCase(11, "English");
+        assertNotNull(tc11);
+        assertEquals(11, tc11.getTestNo());
+        assertEquals("Test_Case11", tc11.getTitle());
+        assertEquals("Output_Format8 (6H-8D)", tc11.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 38 00", "E0 00 00 91 03 2C 28 FF"),
+                tc11.getEscapeCommands());
+        assertEquals(
+                "1 1 0 9 4 1 4 4\n"
+                        + "0 0 0 0 0 0 0 0\n"
+                        + "0 0 7 2 4 4 8 5\n"
+                        + "0 0 6 7 0 7 2 0\n"
+                        + "0 2 2 3 4 3 0 9\n"
+                        + "0 0 8 5 2 6 8 8\n"
+                        + "0 0 0 0 4 8 3 2\n"
+                        + "0 0 0 6 6 7 8 4\n"
+                        + "1 5 4 3 4 2 5 3\n",
+                tc11.getExpectedUid());
+
+        TestCase tc12 = TestCaseRepository.getTestCase(12, "English");
+        assertNotNull(tc12);
+        assertEquals("Test_Case12", tc12.getTitle());
+        assertEquals("Output_Format9 (6H-10D)", tc12.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 39 00", "E0 00 00 91 03 2C 28 FF"),
+                tc12.getEscapeCommands());
+        assertEquals(
+                "0 0 1 1 0 9 4 1 4 4\n"
+                        + "0 0 0 0 0 0 0 0 0 0\n"
+                        + "0 0 0 0 7 2 4 4 8 5\n"
+                        + "0 0 0 0 6 7 0 7 2 0\n"
+                        + "0 0 0 2 2 3 4 3 0 9\n"
+                        + "0 0 0 0 8 5 2 6 8 8\n"
+                        + "0 0 0 0 0 0 4 8 3 2\n"
+                        + "0 0 0 0 0 6 6 7 8 4\n"
+                        + "0 0 1 5 4 3 4 2 5 3\n",
+                tc12.getExpectedUid());
+
+        TestCase tc13 = TestCaseRepository.getTestCase(13, "English");
+        assertNotNull(tc13);
+        assertEquals("Test_Case13", tc13.getTitle());
+        assertEquals("Output_Format10 (8H-10D)", tc13.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 3A 00", "E0 00 00 91 03 2C 28 FF"),
+                tc13.getEscapeCommands());
+        assertEquals(
+                "3 9 3 6 9 6 2 6 8 8\n"
+                        + "0 0 1 6 7 7 7 2 1 6\n"
+                        + "3 2 7 2 2 8 1 6 0 5\n"
+                        + "0 7 0 5 3 1 3 7 9 2\n"
+                        + "0 0 0 2 2 3 4 3 0 9\n"
+                        + "0 8 7 3 2 6 7 9 2 0\n"
+                        + "0 1 3 4 2 2 2 5 6 0\n"
+                        + "1 3 4 2 2 4 4 0 6 4\n"
+                        + "4 1 5 9 4 0 6 6 0 5\n",
+                tc13.getExpectedUid());
+
+        TestCase tc14 = TestCaseRepository.getTestCase(14, "English");
+        assertNotNull(tc14);
+        assertEquals("Test_Case14", tc14.getTitle());
+        assertEquals("Output_Format11 (10H-14D)", tc14.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 3B 00", "E0 00 00 91 03 2C 28 FF"),
+                tc14.getEscapeCommands());
+        assertEquals(
+                "0 0 4 3 7 7 2 8 6 5 9 5 8 4\n"
+                        + "0 0 0 0 0 0 1 6 7 7 7 2 1 6\n"
+                        + "0 0 0 7 1 9 9 1 7 5 8 3 4 1\n"
+                        + "0 0 0 0 0 7 0 5 3 1 3 7 9 2\n"
+                        + "0 0 0 0 0 0 0 2 2 3 4 3 0 9\n"
+                        + "0 0 1 9 8 4 4 1 7 6 3 5 3 6\n"
+                        + "0 0 0 1 7 3 1 4 0 9 1 7 4 4\n"
+                        + "0 0 5 6 8 2 7 7 9 2 7 1 3 6\n"
+                        + "0 0 0 0 4 1 5 9 4 0 6 6 0 5\n",
+                tc14.getExpectedUid());
+
+        TestCase tc15 = TestCaseRepository.getTestCase(15, "English");
+        assertNotNull(tc15);
+        assertEquals("Test_Case15", tc15.getTitle());
+        assertEquals("Output_Format12 (2H4H-8D)", tc15.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 3C 00", "E0 00 00 91 03 2C 28 FF"),
+                tc15.getEscapeCommands());
+        assertEquals(
+                "1 6 9 1 8 5 6 0\n"
+                        + "0 0 0 0 0 0 0 0\n"
+                        + "0 1 1 0 3 5 8 9\n"
+                        + "0 1 0 1 5 3 6 0\n"
+                        + "0 3 4 0 6 0 8 5\n"
+                        + "0 1 3 0 0 7 2 0\n"
+                        + "0 0 0 0 4 8 3 2\n"
+                        + "0 0 1 0 1 2 4 8\n"
+                        + "2 3 5 3 3 2 9 3\n",
+                tc15.getExpectedUid());
+
+        TestCase tc16 = TestCaseRepository.getTestCase(16, "English");
+        assertNotNull(tc16);
+        assertEquals("Test_Case16", tc16.getTitle());
+        assertEquals("Output_Format13 (14H-17D)", tc16.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 3D 00", "E0 00 00 91 03 2C 28 FF"),
+                tc16.getEscapeCommands());
+        assertEquals(
+                "0 1 1 5 9 3 2 2 9 8 4 3 3 5 4 8 8\n"
+                        + "0 0 0 0 0 0 0 0 0 1 6 7 7 7 2 1 6\n"
+                        + "0 0 2 8 5 9 4 5 0 1 4 9 8 0 1 0 1\n"
+                        + "0 0 0 0 0 0 0 0 7 0 5 3 1 3 7 9 2\n"
+                        + "0 0 0 0 0 0 0 0 0 0 2 2 3 4 3 0 9\n"
+                        + "3 8 0 1 1 4 1 4 9 2 5 6 0 7 6 3 2\n"
+                        + "1 3 9 5 6 1 1 8 4 0 5 4 5 2 5 1 2\n"
+                        + "6 0 7 0 3 5 0 5 7 3 5 8 1 2 3 2 0\n"
+                        + "0 0 0 0 0 0 0 4 1 5 9 4 0 6 6 0 5\n",
+                tc16.getExpectedUid());
+
+        TestCase tc17 = TestCaseRepository.getTestCase(17, "English");
+        assertNotNull(tc17);
+        assertEquals("Test_Case17", tc17.getTitle());
+        assertEquals("Output_Format14 (14H-17D Removing Leading 0s)", tc17.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 7D 00", "E0 00 00 91 03 2C 28 FF"),
+                tc17.getEscapeCommands());
+        assertEquals(
+                "1 1 5 9 3 2 2 9 8 4 3 3 5 4 8 8\n"
+                        + "1 6 7 7 7 2 1 6\n"
+                        + "2 8 5 9 4 5 0 1 4 9 8 0 1 0 1\n"
+                        + "7 0 5 3 1 3 7 9 2\n"
+                        + "2 2 3 4 3 0 9\n"
+                        + "3 8 0 1 1 4 1 4 9 2 5 6 0 7 6 3 2\n"
+                        + "1 3 9 5 6 1 1 8 4 0 5 4 5 2 5 1 2\n"
+                        + "6 0 7 0 3 5 0 5 7 3 5 8 1 2 3 2 0\n"
+                        + "4 1 5 9 4 0 6 6 0 5\n",
+                tc17.getExpectedUid());
+
+        TestCase tc18 = TestCaseRepository.getTestCase(18, "English");
+        assertNotNull(tc18);
+        assertEquals("Test_Case18", tc18.getTitle());
+        assertEquals("Character_Test1", tc18.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 30 00", "E0 00 00 91 03 FF 28 2D"),
+                tc18.getEscapeCommands());
+        assertEquals(
+                "-041E65EAA94880\n"
+                        + "-01000000\n"
+                        + "-01010410C30B0E05\n"
+                        + "-2A0A3C00\n"
+                        + "-002217C5\n"
+                        + "-38870B2E340D02D0\n"
+                        + "-AE319504080012E0\n"
+                        + "-C9D7A984500104E0\n"
+                        + "-F7EB820D\n",
+                tc18.getExpectedUid());
+
+        TestCase tc19 = TestCaseRepository.getTestCase(19, "English");
+        assertNotNull(tc19);
+        assertEquals("Test_Case19", tc19.getTitle());
+        assertEquals("Character_Test2", tc19.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 30 00", "E0 00 00 91 03 33 28 2D"),
+                tc19.getEscapeCommands());
+        assertEquals(
+                "-04;1E;65;EA;A9;48;80\n"
+                        + "-01;00;00;00\n"
+                        + "-01;01;04;10;C3;0B;0E;05\n"
+                        + "-2A;0A;3C;00\n"
+                        + "-00;22;17;C5\n"
+                        + "-38;87;0B;2E;34;0D;02;D0\n"
+                        + "-AE;31;95;04;08;00;12;E0\n"
+                        + "-C9;D7;A9;84;50;01;04;E0\n"
+                        + "-F7;EB;82;0D\n",
+                tc19.getExpectedUid());
+
+        TestCase tc20 = TestCaseRepository.getTestCase(20, "English");
+        assertNotNull(tc20);
+        assertEquals("Test_Case20", tc20.getTitle());
+        assertEquals("Character_Test3", tc20.getSubtitle());
+        assertEquals(
+                Arrays.asList("E0 00 00 90 02 30 00", "E0 00 00 91 03 27 2C 36"),
+                tc20.getEscapeCommands());
+        assertEquals(
+                ",0401E0650EA0A9048080 "
+                        + ",01000000000 "
+                        + ",010010040100C300B00E005 "
+                        + ",2A00A03C000 "
+                        + ",000220170C5 "
+                        + ",3808700B02E03400D0020D0 "
+                        + ",AE0310950040080000120E0 "
+                        + ",C90D70A90840500010040E0 "
+                        + ",F70EB08200D ",
+                tc20.getExpectedUid());
+
+        for (int testNo = 11; testNo <= 20; testNo++) {
+            TestCase tc = TestCaseRepository.getTestCase(testNo, "English");
+            assertNotNull(tc);
+            if (testNo <= 19) {
+                assertEquals(9, tc.getExpectedUid().split("\n", -1).length - 1);
+            } else {
+                assertEquals(9, tc.getExpectedUid().split(" ", -1).length - 1);
+            }
+            for (String cmd : tc.getEscapeCommands()) {
+                assertNotNull(Hex.toByteArray(cmd));
+            }
+        }
+    }
+
+    @Test
     public void unimplementedTestCaseReturnsNull() {
-        assertNull(TestCaseRepository.getTestCase(11, "English"));
+        assertNull(TestCaseRepository.getTestCase(21, "English"));
     }
 }
