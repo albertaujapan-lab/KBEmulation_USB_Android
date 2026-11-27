@@ -304,7 +304,7 @@ public class MainActivity extends AppCompatActivity {
         mCheckButton.setEnabled(false);
         mStartButton.setText(R.string.btn_stop);
         mStartButton.setEnabled(true);
-        mUidEditText.requestFocus();
+        focusUidInput();
 
         executeInitEscapeCommandsAsync(slotNum, selectedLanguage);
     }
@@ -430,7 +430,7 @@ public class MainActivity extends AppCompatActivity {
                 appendApduRawLine("\n" + nextTest.getInstructions());
                 mWaitingForCheck = true;
                 mCheckButton.setEnabled(true);
-                mUidEditText.requestFocus();
+                focusUidInput();
             });
         });
     }
@@ -760,10 +760,28 @@ public class MainActivity extends AppCompatActivity {
                 : type;
     }
 
+    private void focusUidInput() {
+        mUidEditText.post(() -> {
+            if (isDestroyed() || isFinishing()) {
+                return;
+            }
+            mUidEditText.requestFocus();
+            mUidEditText.setSelection(mUidEditText.getText().length());
+        });
+    }
+
     private void appendApduRawLine(@NonNull String line) {
         mApduTextView.append(line + "\n");
-        mApduVerticalScrollView.post(() ->
-                mApduVerticalScrollView.fullScroll(View.FOCUS_DOWN));
+        mApduVerticalScrollView.post(() -> {
+            View child = mApduVerticalScrollView.getChildAt(0);
+            if (child != null) {
+                int scrollY = Math.max(0,
+                        child.getBottom()
+                                - mApduVerticalScrollView.getHeight()
+                                + mApduVerticalScrollView.getPaddingBottom());
+                mApduVerticalScrollView.scrollTo(0, scrollY);
+            }
+        });
     }
 
     private void appendApduLog(@NonNull String message) {
