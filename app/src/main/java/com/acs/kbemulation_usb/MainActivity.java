@@ -98,7 +98,15 @@ public class MainActivity extends AppCompatActivity {
     private int mConnectionState = STATE_SCAN;
     private boolean mReceiverRegistered = false;
     private boolean mIsRunning = false;
+    private boolean mWaitingForCheck = false;
     private final AtomicBoolean mStopRequested = new AtomicBoolean(false);
+
+    private int mActiveSlotNum = 0;
+    private String mActiveLanguage = "English";
+    private List<Integer> mSelectedTests = Collections.emptyList();
+    private int mNextTestIndex = 0;
+    @Nullable
+    private TestCase mActiveTestCase = null;
 
     private final BroadcastReceiver mUsbReceiver = new BroadcastReceiver() {
         @Override
@@ -193,6 +201,7 @@ public class MainActivity extends AppCompatActivity {
 
         mScanConnectButton.setOnClickListener(v -> onScanConnectClicked());
         mStartButton.setOnClickListener(v -> onStartStopClicked());
+        mCheckButton.setOnClickListener(v -> onCheckClicked());
     }
 
     private void registerUsbReceiver() {
@@ -231,7 +240,13 @@ public class MainActivity extends AppCompatActivity {
     private void onStartStopClicked() {
         if (mIsRunning) {
             mStopRequested.set(true);
-            mStartButton.setEnabled(false);
+            mCheckButton.setEnabled(false);
+            if (mWaitingForCheck) {
+                appendApduRawLine("\nStopped by user.");
+                finishTestRun();
+            } else {
+                mStartButton.setEnabled(false);
+            }
             return;
         }
 
@@ -274,16 +289,24 @@ public class MainActivity extends AppCompatActivity {
         }
 
         mIsRunning = true;
+        mWaitingForCheck = false;
         mStopRequested.set(false);
+        mActiveSlotNum = slotNum;
+        mActiveLanguage = selectedLanguage;
+        mSelectedTests = selectedTests;
+        mNextTestIndex = 0;
+        mActiveTestCase = null;
+
         mScanConnectButton.setEnabled(false);
         mSlotSpinner.setEnabled(false);
         mLanguageSpinner.setEnabled(false);
         mTestNoEditText.setEnabled(false);
+        mCheckButton.setEnabled(false);
         mStartButton.setText(R.string.btn_stop);
         mStartButton.setEnabled(true);
         mUidEditText.requestFocus();
 
-        executeEscapeCommandsAsync(slotNum, selectedLanguage, selectedTests);
+        executeInitEscapeCommandsAsync(slotNum, selectedLanguage);
     }
 
     @NonNull
@@ -297,72 +320,174 @@ public class MainActivity extends AppCompatActivity {
         return "00";
     }
 
-    private void executeEscapeCommandsAsync(
-            int slotNum,
-            @NonNull String language,
-            @NonNull List<Integer> selectedTests) {
-
+    private void executeInitEscapeCommandsAsync(int slotNum, @NonNull String language) {
         final List<String> commands = new ArrayList<>(INIT_ESCAPE_COMMANDS.length + 1);
         Collections.addAll(commands, INIT_ESCAPE_COMMANDS);
         commands.add("E0 00 00 92 01 " + resolveLanguageByteHex(language));
 
         mUsbExecutor.execute(() -> {
-            byte[] responseBuffer = new byte[CONTROL_RESPONSE_BUFFER_SIZE];
-            boolean failed = false;
-
-            try {
-                for (String commandHex : commands) {
-                    if (mStopRequested.get() || !mReader.isOpened()) {
-                        break;
-                    }
-
-                    byte[] commandBytes = Hex.toByteArray(commandHex);
-                    final String sentLine = "< " + commandHex;
-                    runOnUiThread(() -> {
-                        if (!isDestroyed() && !isFinishing()) {
-                            appendApduRawLine(sentLine);
-                        }
-                    });
-
-                    try {
-                        int responseLength = mReader.control(
-                                slotNum,
-                                Reader.IOCTL_CCID_ESCAPE,
-                                commandBytes,
-                                commandBytes.length,
-                                responseBuffer,
-                                responseBuffer.length);
-                        final String responseLine =
-                                "> " + Hex.toHexString(responseBuffer, responseLength);
-                        runOnUiThread(() -> {
-                            if (!isDestroyed() && !isFinishing()) {
-                                appendApduRawLine(responseLine);
-                            }
-                        });
-                    } catch (Exception e) {
-                        failed = true;
-                        final String errorLine = formatException(e);
-                        runOnUiThread(() -> {
-                            if (!isDestroyed() && !isFinishing()) {
-                                appendApduRawLine(errorLine);
-                            }
-                        });
-                        break;
-                    }
+            boolean ok = sendEscapeCommandsBlocking(slotNum, commands);
+            runOnUiThread(() -> {
+                if (!ok || mStopRequested.get() || !mReader.isOpened()) {
+                    finishTestRun();
+                } else {
+                    startNextTestCase();
                 }
-
-                if (!failed && !mStopRequested.get() && !selectedTests.isEmpty()) {
-                    executeSelectedTests(selectedTests);
-                }
-            } finally {
-                runOnUiThread(this::finishTestRun);
-            }
+            });
         });
     }
 
-    @SuppressWarnings("unused")
-    private void executeSelectedTests(@NonNull List<Integer> selectedTests) {
-        // Step 10: Selected tests execution is intentionally deferred to a later phase.
+    /**
+     * Sends a sequence of CCID escape commands on the current background thread, logging
+     * outgoing commands, responses, and any exceptions to {@link #mApduTextView}.
+     *
+     * @return {@code true} if all commands completed without exception or cancellation.
+     */
+    private boolean sendEscapeCommandsBlocking(int slotNum, @NonNull List<String> commands) {
+        byte[] responseBuffer = new byte[CONTROL_RESPONSE_BUFFER_SIZE];
+
+        for (String commandHex : commands) {
+            if (mStopRequested.get() || !mReader.isOpened()) {
+                return false;
+            }
+
+            byte[] commandBytes = Hex.toByteArray(commandHex);
+            final String sentLine = "< " + commandHex;
+            runOnUiThread(() -> {
+                if (!isDestroyed() && !isFinishing()) {
+                    appendApduRawLine(sentLine);
+                }
+            });
+
+            try {
+                int responseLength = mReader.control(
+                        slotNum,
+                        Reader.IOCTL_CCID_ESCAPE,
+                        commandBytes,
+                        commandBytes.length,
+                        responseBuffer,
+                        responseBuffer.length);
+                final String responseLine =
+                        "> " + Hex.toHexString(responseBuffer, responseLength);
+                runOnUiThread(() -> {
+                    if (!isDestroyed() && !isFinishing()) {
+                        appendApduRawLine(responseLine);
+                    }
+                });
+            } catch (Exception e) {
+                final String errorLine = formatException(e);
+                runOnUiThread(() -> {
+                    if (!isDestroyed() && !isFinishing()) {
+                        appendApduRawLine(errorLine);
+                    }
+                });
+                return false;
+            }
+        }
+
+        return !mStopRequested.get() && mReader.isOpened();
+    }
+
+    private void startNextTestCase() {
+        if (isDestroyed() || isFinishing() || mStopRequested.get() || !mReader.isOpened()) {
+            finishTestRun();
+            return;
+        }
+
+        TestCase nextTest = findNextImplementedTestCase();
+        if (nextTest == null) {
+            finishTestRun();
+            return;
+        }
+
+        mActiveTestCase = nextTest;
+        mWaitingForCheck = false;
+        mCheckButton.setEnabled(false);
+
+        // Step 1: Clear both text_view_apdu and text_view_uid.
+        mApduTextView.setText("");
+        mUidEditText.setText("");
+
+        // Step 2: Display test header.
+        appendApduRawLine(nextTest.formatHeader());
+
+        final int slotNum = mActiveSlotNum;
+        final List<String> testCommands = nextTest.getEscapeCommands();
+
+        // Steps 3-4: Send test escape commands and display commands/responses.
+        mUsbExecutor.execute(() -> {
+            boolean ok = sendEscapeCommandsBlocking(slotNum, testCommands);
+            runOnUiThread(() -> {
+                if (isDestroyed() || isFinishing()) {
+                    return;
+                }
+                if (!ok || mStopRequested.get() || !mReader.isOpened()) {
+                    finishTestRun();
+                    return;
+                }
+
+                // Steps 5-6: Display card presentation order, enable Check, focus UID input.
+                appendApduRawLine("\n" + nextTest.getInstructions());
+                mWaitingForCheck = true;
+                mCheckButton.setEnabled(true);
+                mUidEditText.requestFocus();
+            });
+        });
+    }
+
+    @Nullable
+    private TestCase findNextImplementedTestCase() {
+        while (mNextTestIndex < mSelectedTests.size()) {
+            int testNo = mSelectedTests.get(mNextTestIndex++);
+            TestCase tc = TestCaseRepository.getTestCase(testNo, mActiveLanguage);
+            if (tc != null) {
+                return tc;
+            }
+        }
+        return null;
+    }
+
+    private boolean hasMoreImplementedTests() {
+        for (int i = mNextTestIndex; i < mSelectedTests.size(); i++) {
+            if (TestCaseRepository.getTestCase(mSelectedTests.get(i), mActiveLanguage) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void onCheckClicked() {
+        if (!mIsRunning || !mWaitingForCheck || mActiveTestCase == null) {
+            return;
+        }
+
+        TestCase currentTest = mActiveTestCase;
+        mWaitingForCheck = false;
+        mCheckButton.setEnabled(false);
+
+        String actualUid = mUidEditText.getText().toString();
+        String expectedUid = currentTest.getExpectedUid();
+
+        if (expectedUid.equals(actualUid)) {
+            appendApduRawLine("\n" + currentTest.getTitle() + ": PASS");
+            mActiveTestCase = null;
+            if (hasMoreImplementedTests()) {
+                startNextTestCase();
+            } else {
+                finishTestRun();
+            }
+        } else {
+            appendApduRawLine("\n" + currentTest.getTitle() + ": FAIL");
+            appendApduRawLine("Expected: \"" + escapeForDisplay(expectedUid) + "\"");
+            appendApduRawLine("Actual  : \"" + escapeForDisplay(actualUid) + "\"");
+            mActiveTestCase = null;
+            finishTestRun();
+        }
+    }
+
+    @NonNull
+    private static String escapeForDisplay(@NonNull String value) {
+        return value.replace("\r", "\\r").replace("\n", "\\n");
     }
 
     private void finishTestRun() {
@@ -370,7 +495,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         mIsRunning = false;
+        mWaitingForCheck = false;
+        mActiveTestCase = null;
         mStopRequested.set(false);
+        mCheckButton.setEnabled(false);
         mStartButton.setText(R.string.btn_start);
         mLanguageSpinner.setEnabled(true);
         mTestNoEditText.setEnabled(true);
@@ -527,6 +655,13 @@ public class MainActivity extends AppCompatActivity {
         UsbDevice openedDevice = mReader.getDevice();
         if (mReader.isOpened() && detachedDevice.equals(openedDevice)) {
             mStopRequested.set(true);
+            mIsRunning = false;
+            mWaitingForCheck = false;
+            mActiveTestCase = null;
+            mCheckButton.setEnabled(false);
+            mStartButton.setText(R.string.btn_start);
+            mLanguageSpinner.setEnabled(true);
+            mTestNoEditText.setEnabled(true);
             appendApduLog("USB reader detached: " + ReaderItem.resolveDisplayName(
                     detachedDevice.getDeviceName(), detachedDevice.getProductName()));
             disconnectReaderAsync();

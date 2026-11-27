@@ -1,0 +1,33 @@
+If test#01 is selected, please perform below steps.
+1. Clear both text_view_apdu and text_view_uid.
+2. Add below lines to text_view_apdu
+
+	Test_Case01
+	===========
+	HID_CCID\n\n 
+
+3. Send below escaped commands to the reader
+   E0 00 00 90 02 30 00
+   E0 00 00 91 03 2C 2C FF
+4. Update text_view_apdu with beth escaped commands and responses.   
+5. Add below lines to text_view_apdu
+
+   Please present cards in the below orders.
+   
+   1. Mifare 7B UID
+   2. ACOS-RT V1.09 (Type B)
+   3. Suica
+   4. Topaz
+   5. Innovatron
+   6. SRIX512
+   7. PicoPass 2K 
+   8. NXP ICode SLIX
+   9. CTS
+   
+6. Enable button_check and set focus to text_view_uid.
+7. When user press button_check, please check the content of text_view_uid equals to below string
+   "04 1E 65 EA A9 48 80 01 00 00 00 01 01 04 10 C3 0B 0E 05 2A 0A 3C 00 00 22 17 C5 38 87 0B 2E 34 0D 02 D0 AE 31 95 04 08 00 12 E0 C9 D7 A9 84 50 01 04 E0 F7 EB 82 0D "
+   
+8. If the string comparison test is OK, please proceed to the next test. Otherwise, go to Step#10.    
+9. Otherwise, please stop the test.
+10.The text of button_start is changed back to Start. Enable btn_scan_connect.

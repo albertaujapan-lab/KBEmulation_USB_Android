@@ -32,9 +32,9 @@ When the user press button_start, please help to implement the following actions
    
 10. The response of the escaped command is shown as "> {response}\n" in scroll_apdu_horizontal/scroll_apdu_vertical. 
    If the response is E0 00 00 00 01 00, "> E0 00 00 00 01 00\n" will be added in scroll_apdu_horizontal. 
-11. In case there is an exception happen during escaped command sending, please display the error code and error message in scroll_apdu_horizontal. Then, go to Step#12. 
+11. In case there is an exception happen during escaped command sending, please display the error code and error message in scroll_apdu_horizontal. Then, go to Step#14. 
 12. We will then execute selected tests. However, we will not implement the tests at this moment.
-13. In case Stop button is pressed during min-run, please also go to Step# 12.
+13. In case Stop button is pressed during min-run, please also go to Step# 14.
 14. The text of button_start is changed back to Start. Enable btn_scan_connect.
 	
 	
