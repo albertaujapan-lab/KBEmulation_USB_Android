@@ -13,7 +13,7 @@ public class TestNumberParserTest {
 
     @Test
     public void getMaxTestNoRespectsLanguage() {
-        assertEquals(45, TestNumberParser.getMaxTestNo("English"));
+        assertEquals(52, TestNumberParser.getMaxTestNo("English"));
         assertEquals(31, TestNumberParser.getMaxTestNo("French"));
         assertEquals(31, TestNumberParser.getMaxTestNo("Lithuanian"));
         assertEquals(31, TestNumberParser.getMaxTestNo(null));
@@ -23,16 +23,16 @@ public class TestNumberParserTest {
     public void parsesValidFormats() {
         assertEquals(
                 Arrays.asList(1, 2, 3, 4, 5),
-                TestNumberParser.parse("1-5", 45));
+                TestNumberParser.parse("1-5", 52));
         assertEquals(
                 Arrays.asList(1, 3, 5),
-                TestNumberParser.parse("1,3,5", 45));
+                TestNumberParser.parse("1,3,5", 52));
         assertEquals(
                 Arrays.asList(1, 2, 3, 6, 7, 8),
-                TestNumberParser.parse("1-3, 6-8", 45));
+                TestNumberParser.parse("1-3, 6-8", 52));
         assertEquals(
-                Collections.singletonList(45),
-                TestNumberParser.parse("45", 45));
+                Collections.singletonList(52),
+                TestNumberParser.parse("52", 52));
         assertEquals(
                 Collections.singletonList(31),
                 TestNumberParser.parse("31", 31));
@@ -40,15 +40,15 @@ public class TestNumberParserTest {
 
     @Test
     public void rejectsInvalidFormatsAndOutOfRangeValues() {
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("   ", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("0-5", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1-46", 45));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("   ", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("0-5", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1-53", 52));
         assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1-32", 31));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("5-3", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1,2,", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1-2-3", 45));
-        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1,a,3", 45));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("5-3", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1,2,", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1-2-3", 52));
+        assertThrows(IllegalArgumentException.class, () -> TestNumberParser.parse("1,a,3", 52));
     }
 
     @Test

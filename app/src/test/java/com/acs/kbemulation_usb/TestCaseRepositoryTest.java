@@ -725,7 +725,110 @@ public class TestCaseRepositoryTest {
     }
 
     @Test
+    public void testCase46MatchesSpecification() {
+        TestCase tc46 = TestCaseRepository.getTestCase(46, "English");
+        assertNotNull(tc46);
+        assertEquals(46, tc46.getTestNo());
+        assertEquals("Test_Case46", tc46.getTitle());
+        assertEquals("Desfire RW1 Test", tc46.getSubtitle());
+        assertEquals("Please put Desfire Card on top of the reader.", tc46.getInstructions());
+        assertEquals(2, tc46.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc46.getEscapeCommands().get(0));
+        assertEquals(506, cmd1.length);
+        assertEquals("E0 00 00 94 01 01", tc46.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc46.getEscapeCommands().get(1)));
+        assertEquals(
+                "9000\n"
+                        + "qwertyuiopasdfghjklzxcvbnm\n"
+                        + "Aa\n"
+                        + "!@#$%^&*()_+[]{}\\|;:'\",<.>/?`~-=\n"
+                        + "0102030405060708090a\n"
+                        + "010 009 008 007 006 005 004 003 002 001!!\n"
+                        + "00217304205466536202\n"
+                        + "\t01@02@03@04@05@06@07@08@09@0a@0b@0c@0d@0e@0f@10@90@00#$%^&*()\n"
+                        + "-_=+[{]}0102030405060708090A0B0C0D0E0F10\n"
+                        + "\\||;:\"00000000000000010Ab\n",
+                tc46.getExpectedUid());
+    }
+
+    @Test
+    public void testCase47MatchesSpecification() {
+        TestCase tc47 = TestCaseRepository.getTestCase(47, "English");
+        assertNotNull(tc47);
+        assertEquals(47, tc47.getTestNo());
+        assertEquals("Test_Case47", tc47.getTitle());
+        assertEquals("Desfire RW2 Test", tc47.getSubtitle());
+        assertEquals("Please put Desfire Card on top of the reader.", tc47.getInstructions());
+        assertEquals(2, tc47.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc47.getEscapeCommands().get(0));
+        assertEquals(334, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc47.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc47.getEscapeCommands().get(1)));
+        assertEquals(
+                "\"0A\t09\t08\t07\t06\t05\t04\t03\t02\t01~,<.>\n"
+                        + "01_02_03_04_05_06_07_08_09_0A_0B_0C_0D_0E_0F_10g\n"
+                        + " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~~\n"
+                        + "~~}|{zyxwvutsrqponmlkjihgfedcba`_^]\\[ZYXWVUTSRQPONMLKJIHGFEDCBA@?>=<;:9876543210/.-,+*)('&%$#\"! -90-00\n",
+                tc47.getExpectedUid());
+    }
+
+    @Test
+    public void testCase48MatchesSpecification() {
+        TestCase tc48 = TestCaseRepository.getTestCase(48, "English");
+        assertNotNull(tc48);
+        assertEquals(48, tc48.getTestNo());
+        assertEquals("Test_Case48", tc48.getTitle());
+        assertEquals("Desfire RW3 Test", tc48.getSubtitle());
+        assertEquals("Please put Desfire Card on top of the reader.", tc48.getInstructions());
+        assertEquals(2, tc48.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc48.getEscapeCommands().get(0));
+        assertEquals(504, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc48.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc48.getEscapeCommands().get(1)));
+        assertEquals(
+                "abcdefghijkl20$21$22$23ABCDEFGHIJKL\n"
+                        + "mnopqrstuvwxyz1220\\21\\22\\23MNOPQRSTUVWXYZ!@\n"
+                        + "34567890\t -=[20 21 22 23#$%^&*()\t _+{\n"
+                        + "`,./20212223\"~<>?",
+                tc48.getExpectedUid());
+    }
+
+    @Test
+    public void testCase49MatchesSpecification() {
+        TestCase tc49 = TestCaseRepository.getTestCase(49, "English");
+        assertNotNull(tc49);
+        assertEquals(49, tc49.getTestNo());
+        assertEquals("Test_Case49", tc49.getTitle());
+        assertEquals("Desfire Offset Test", tc49.getSubtitle());
+        assertEquals("Please put Desfire Card on top of the reader.", tc49.getInstructions());
+        assertEquals(2, tc49.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc49.getEscapeCommands().get(0));
+        assertEquals(468, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc49.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc49.getEscapeCommands().get(1)));
+
+        StringBuilder expected = new StringBuilder();
+        for (int b = 0x01; b <= 0xFE; b++) {
+            expected.append(String.format("%02X", b));
+        }
+        expected.append("9000\n");
+        for (int b = 0xAB; b <= 0xFE; b++) {
+            expected.append(String.format("%02X", b));
+        }
+        expected.append("9000\n");
+        for (int b = 0x56; b <= 0xFE; b++) {
+            expected.append(String.format("%02X", b));
+        }
+        expected.append("9000\n");
+        expected.append("FE9000\n");
+        expected.append("abacadaeafb0b1b2b3b4\n");
+        expected.append("180 179 178 177 176 175 174 173 172 171\n");
+        expected.append("171 172 173 174 175 176 177 178 179 180\n");
+        assertEquals(expected.toString(), tc49.getExpectedUid());
+    }
+
+    @Test
     public void unimplementedTestCaseReturnsNull() {
-        assertNull(TestCaseRepository.getTestCase(46, "English"));
+        assertNull(TestCaseRepository.getTestCase(50, "English"));
     }
 }

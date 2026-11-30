@@ -14,7 +14,7 @@ import java.util.Set;
 final class TestNumberParser {
 
     static final int MIN_TEST_NO = 1;
-    static final int MAX_TEST_NO_ENGLISH = 45;
+    static final int MAX_TEST_NO_ENGLISH = 52;
     static final int MAX_TEST_NO_OTHER = 31;
 
     private TestNumberParser() {

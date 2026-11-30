@@ -201,7 +201,8 @@ public class MainActivity extends AppCompatActivity {
         mApduTextView = findViewById(R.id.text_view_apdu);
         mUidEditText = findViewById(R.id.text_view_uid);
         mUidEditText.setOnKeyListener((v, keyCode, event) -> {
-            if (keyCode == KeyEvent.KEYCODE_TAB && event.hasNoModifiers()) {
+            if (keyCode == KeyEvent.KEYCODE_TAB
+                    && (event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) {
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
                     Editable editable = mUidEditText.getText();
                     if (editable != null) {
@@ -503,7 +504,7 @@ public class MainActivity extends AppCompatActivity {
 
     @NonNull
     private static String escapeForDisplay(@NonNull String value) {
-        return value.replace("\r", "\\r").replace("\n", "\\n");
+        return value.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
     }
 
     private void finishTestRun() {
