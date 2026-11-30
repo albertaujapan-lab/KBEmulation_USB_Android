@@ -9,6 +9,8 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -198,6 +200,20 @@ public class MainActivity extends AppCompatActivity {
         mApduVerticalScrollView = findViewById(R.id.scroll_apdu_vertical);
         mApduTextView = findViewById(R.id.text_view_apdu);
         mUidEditText = findViewById(R.id.text_view_uid);
+        mUidEditText.setOnKeyListener((v, keyCode, event) -> {
+            if (keyCode == KeyEvent.KEYCODE_TAB && event.hasNoModifiers()) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    Editable editable = mUidEditText.getText();
+                    if (editable != null) {
+                        int start = Math.max(mUidEditText.getSelectionStart(), 0);
+                        int end = Math.max(mUidEditText.getSelectionEnd(), 0);
+                        editable.replace(Math.min(start, end), Math.max(start, end), "\t");
+                    }
+                }
+                return true;
+            }
+            return false;
+        });
 
         mScanConnectButton.setOnClickListener(v -> onScanConnectClicked());
         mStartButton.setOnClickListener(v -> onStartStopClicked());

@@ -1,0 +1,164 @@
+test21
+------
+Test heading:
+
+Test_Case21
+===========
+Character_Test4\n\n
+			
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 2C 2B 28
+
+Expected output: 
+"\n04 1E 65 EA A9 48 80\t\n01 00 00 00\t\n01 01 04 10 C3 0B 0E 05\t\n2A 0A 3C 00\t\n00 22 17 C5\t\n38 87 0B 2E 34 0D 02 D0\t\nAE 31 95 04 08 00 12 E0\t\nC9 D7 A9 84 50 01 04 E0\t\nF7 EB 82 0D\t"
+
+test22
+------
+Test heading:
+
+Test_Case22
+===========
+Character_Test5\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 2C 2D FF
+
+Expected output: 
+"04 1E 65 EA A9 48 80-01 00 00 00-01 01 04 10 C3 0B 0E 05-2A 0A 3C 00-00 22 17 C5-38 87 0B 2E 34 0D 02 D0-AE 31 95 04 08 00 12 E0-C9 D7 A9 84 50 01 04 E0-F7 EB 82 0D-"
+
+test23
+------
+Test heading:
+
+Test_Case23
+===========
+Character_Test6\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 2C 2A FF
+
+Expected output: 
+"04 1E 65 EA A9 48 801 00 00 001 01 04 10 C3 0B 0E 02A 0A 3C 000 22 17 C38 87 0B 2E 34 0D 02 DAE 31 95 04 08 00 12 EC9 D7 A9 84 50 01 04 EF7 EB 82 0"
+
+test24
+------
+Test heading:
+
+Test_Case24
+===========
+Character_Test7\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 36 33 FF
+
+Expected output: 
+"04,1E,65,EA,A9,48,80;01,00,00,00;01,01,04,10,C3,0B,0E,05;2A,0A,3C,00;00,22,17,C5;38,87,0B,2E,34,0D,02,D0;AE,31,95,04,08,00,12,E0;C9,D7,A9,84,50,01,04,E0;F7,EB,82,0D;"
+
+test25
+------
+Test heading:
+
+Test_Case25
+===========
+Character_Test8\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 2D 36 FF
+
+Expected output: 
+"04-1E-65-EA-A9-48-80,01-00-00-00,01-01-04-10-C3-0B-0E-05,2A-0A-3C-00,00-22-17-C5,38-87-0B-2E-34-0D-02-D0,AE-31-95-04-08-00-12-E0,C9-D7-A9-84-50-01-04-E0,F7-EB-82-0D,"
+
+test26
+------
+Test heading:
+
+Test_Case26
+===========
+Character_Test9\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 2D 28 FF
+
+Expected output: 
+"04-1E-65-EA-A9-48-80\n01-00-00-00\n01-01-04-10-C3-0B-0E-05\n2A-0A-3C-00\n00-22-17-C5\n38-87-0B-2E-34-0D-02-D0\nAE-31-95-04-08-00-12-E0\nC9-D7-A9-84-50-01-04-E0\nF7-EB-82-0D\n"
+
+test27
+------
+Test heading:
+
+Test_Case27
+===========
+Character_Test10\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 00
+E0 00 00 91 03 28 FF 33
+
+Expected output:  
+";04\n1E\n65\nEA\nA9\n48\n80;01\n00\n00\n00;01\n01\n04\n10\nC3\n0B\n0E\n05;2A\n0A\n3C\n00;00\n22\n17\nC5;38\n87\n0B\n2E\n34\n0D\n02\nD0;AE\n31\n95\n04\n08\n00\n12\nE0;C9\nD7\nA9\n84\n50\n01\n04\nE0;F7\nEB\n82\n0D"
+
+test28
+------
+Test heading:
+
+Test_Case28
+===========
+4-Byte UID\n\n
+
+Input escaped command:
+E0 00 00 90 02 10 00
+E0 00 00 91 03 2C 28 FF
+
+Expected output:  
+"01 00 00 00\n2A 0A 3C 00\n00 22 17 C5\nF7 EB 82 0D\n"
+
+test29
+------
+Test heading:
+
+Test_Case29
+===========
+Reverse All (0x06)\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 06
+E0 00 00 91 03 2C 28 FF
+
+Expected output:  
+"80 48 A9 EA 65 1E 04\n00 00 00 01\n05 0E 0B C3 10 04 01 01\n00 3C 0A 2A\nC5 17 22 00\nD0 02 0D 34 2E 0B 87 38\nE0 12 00 08 04 95 31 AE\nE0 04 01 50 84 A9 D7 C9\n0D 82 EB F7\n"
+
+test30
+------
+Test heading:
+
+Test_Case30
+===========
+Reversed All except 15693 & Caps Sync\n\n
+
+Input escaped command:
+E0 00 00 90 02 20 02
+E0 00 00 91 03 2C 28 FF
+
+Expected output:  
+"80 48 a9 ea 65 1e 04\n00 00 00 01\n05 0e 0b c3 10 04 01 01\n00 3c 0a 2a\nc5 17 22 00\nd0 02 0d 34 2e 0b 87 38\nae 31 95 04 08 00 12 e0\nc9 d7 a9 84 50 01 04 e0\n0d 82 eb f7\n"
+
+test31
+------
+Test heading:
+
+Test_Case31
+===========
+Reversed 15693 Only & Caps Sync\n\n
+
+Input escaped command:
+E0 00 00 90 02 30 04
+E0 00 00 91 03 2C 28 FF
+
+Expected output:  
+"04 1E 65 EA A9 48 80\n01 00 00 00\n01 01 04 10 C3 0B 0E 05\n2A 0A 3C 00\n00 22 17 C5\n38 87 0B 2E 34 0D 02 D0\nE0 12 00 08 04 95 31 AE\nE0 04 01 50 84 A9 D7 C9\nF7 EB 82 0D\n"
