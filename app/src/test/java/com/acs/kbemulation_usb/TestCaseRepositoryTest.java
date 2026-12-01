@@ -828,7 +828,84 @@ public class TestCaseRepositoryTest {
     }
 
     @Test
+    public void testCase50MatchesSpecification() {
+        TestCase tc50 = TestCaseRepository.getTestCase(50, "English");
+        assertNotNull(tc50);
+        assertEquals(50, tc50.getTestNo());
+        assertEquals("Test_Case50", tc50.getTitle());
+        assertEquals("Desfire DDDD Test", tc50.getSubtitle());
+        assertEquals("Please put Desfire Card on top of the reader.", tc50.getInstructions());
+        assertEquals(2, tc50.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc50.getEscapeCommands().get(0));
+        assertEquals(236, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc50.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc50.getEscapeCommands().get(1)));
+        assertEquals(
+                "255 255 128 000 000 000 000 000 000 001\n"
+                        + "9223372036854775809\n"
+                        + "18446744073709551615\n"
+                        + "\n",
+                tc50.getExpectedUid());
+    }
+
+    @Test
+    public void testCase51MatchesSpecification() {
+        TestCase tc51 = TestCaseRepository.getTestCase(51, "English");
+        assertNotNull(tc51);
+        assertEquals(51, tc51.getTestNo());
+        assertEquals("Test_Case51", tc51.getTitle());
+        assertEquals("Suica Script Test", tc51.getSubtitle());
+        assertEquals(
+                "Please put Suica Card (Pattern use) on top of the reader.",
+                tc51.getInstructions());
+        assertEquals(2, tc51.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc51.getEscapeCommands().get(0));
+        assertEquals(208, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc51.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc51.getEscapeCommands().get(1)));
+        assertEquals(
+                "c003009000\n"
+                        + "C003009000\n"
+                        + "000144000003192\n"
+                        + "192003001100001\n"
+                        + "c0\n03\n00\n90\n00\n92\n01\n00\n96\n02\n00\n00\n97\n14\n14\n01\n01\n01\n03\n10\n"
+                        + "cf\n0b\n01\n04\n10\n0b\n4b\n42\n84\n85\nd0\nff\n00\n03\n90\n00\n"
+                        + "00 90 00 03 c0\n",
+                tc51.getExpectedUid());
+    }
+
+    @Test
+    public void testCase52MatchesSpecification() {
+        TestCase tc52 = TestCaseRepository.getTestCase(52, "English");
+        assertNotNull(tc52);
+        assertEquals(52, tc52.getTestNo());
+        assertEquals("Test_Case52", tc52.getTitle());
+        assertEquals("SLIX2 Script Test", tc52.getSubtitle());
+        assertEquals("Please put SLIX2 on top of the reader.", tc52.getInstructions());
+        assertEquals(2, tc52.getEscapeCommands().size());
+        byte[] cmd1 = Hex.toByteArray(tc52.getEscapeCommands().get(0));
+        assertEquals(495, cmd1.length);
+        assertEquals("E0 00 00 94 01 00", tc52.getEscapeCommands().get(1));
+        assertNotNull(Hex.toByteArray(tc52.getEscapeCommands().get(1)));
+
+        String[] lines = tc52.getExpectedUid().split("\n", -1);
+        assertEquals(5, lines.length);
+        assertEquals("", lines[4]);
+        String[] line1Bytes = lines[0].split(" ");
+        String[] line2Bytes = lines[1].split(" ");
+        assertEquals(160, line1Bytes.length);
+        assertEquals(162, line2Bytes.length);
+        for (int i = 0; i < 160; i++) {
+            assertEquals(line1Bytes[159 - i].toLowerCase(), line2Bytes[i]);
+        }
+        assertEquals("90", line2Bytes[160]);
+        assertEquals("00", line2Bytes[161]);
+        assertEquals("55 aa 55 aa 00 01 02 03 00 00", lines[2]);
+        assertEquals("00 00 03 02 01 00 aa 55 aa 55", lines[3]);
+    }
+
+    @Test
     public void unimplementedTestCaseReturnsNull() {
-        assertNull(TestCaseRepository.getTestCase(50, "English"));
+        assertNull(TestCaseRepository.getTestCase(53, "English"));
     }
 }
