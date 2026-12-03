@@ -1,0 +1,4 @@
+Some users feedback instead of having text_view_apdu and text_view_uid horizontal scorllable.
+It is better to make them can wrap text horizontally.
+	
+	

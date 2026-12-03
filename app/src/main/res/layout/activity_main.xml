@@ -171,23 +171,14 @@
             android:fillViewport="true"
             android:scrollbars="vertical">
 
-            <HorizontalScrollView
-                android:id="@+id/scroll_apdu_horizontal"
+            <TextView
+                android:id="@+id/text_view_apdu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fadeScrollbars="false"
-                android:fillViewport="true"
-                android:scrollbars="horizontal">
-
-                <TextView
-                    android:id="@+id/text_view_apdu"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:textIsSelectable="true"
-                    android:textSize="13sp"
-                    android:typeface="monospace" />
-            </HorizontalScrollView>
+                android:padding="8dp"
+                android:textIsSelectable="true"
+                android:textSize="13sp"
+                android:typeface="monospace" />
         </ScrollView>
 
         <!-- UID (TextView Control#2) -->
@@ -210,27 +201,17 @@
             android:fillViewport="true"
             android:scrollbars="vertical">
 
-            <HorizontalScrollView
-                android:id="@+id/scroll_uid_horizontal"
+            <EditText
+                android:id="@+id/text_view_uid"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fadeScrollbars="false"
-                android:fillViewport="true"
-                android:scrollbars="horizontal">
-
-                <EditText
-                    android:id="@+id/text_view_uid"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:background="@null"
-                    android:gravity="top|start"
-                    android:importantForAutofill="no"
-                    android:inputType="textMultiLine|textNoSuggestions"
-                    android:padding="8dp"
-                    android:scrollHorizontally="true"
-                    android:textSize="13sp"
-                    android:typeface="monospace" />
-            </HorizontalScrollView>
+                android:background="@null"
+                android:gravity="top|start"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:padding="8dp"
+                android:textSize="13sp"
+                android:typeface="monospace" />
         </ScrollView>
 
     </LinearLayout>
